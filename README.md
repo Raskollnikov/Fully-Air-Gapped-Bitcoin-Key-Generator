@@ -29,7 +29,7 @@
 
 ## Quick Start
 
-[![Download](https://img.shields.io/badge/download-v1.2.1-blue)](https://github.com/Raskollnikov/Fully-Air-Gapped-Bitcoin-Key-Generator/releases/tag/v1.2.1)
+[![Download](https://img.shields.io/badge/download-v2.0-blue)](https://github.com/Raskollnikov/Fully-Air-Gapped-Bitcoin-Key-Generator/releases/tag/v2.0)
 
 [![VIDEO](https://img.shields.io/badge/video-guide-red)](https://www.youtube.com/watch?v=xs8KU_F5JaQ&t=869s)
 
@@ -46,27 +46,27 @@ Never generate wallets on a machine connected to the internet.
 
 Latest Release
 
-Latest version: v1.2.1
+Latest version: v2.0
 
-https://github.com/Raskollnikov/Fully-Air-Gapped-Bitcoin-Key-Generator/releases/tag/v1.2.1
+https://github.com/Raskollnikov/Fully-Air-Gapped-Bitcoin-Key-Generator/releases/tag/v2.0
 
-SHA256 of airGap_Predator_v1.2.1.html:
+SHA256 of airGap_Predator_v2.0.html:
 
-## 1ddf1b1ff5a6736d5f6ee4f1d8832831c4e8887a51d735f281ca6ea75a81f68c
+## 8e1aada1b85ffbace1a6db02f0bf79fa447d1b63a64731033ccd76d26a7cb3e5
 
 Before using the generator, verify that the file was not modified
 
 Steps:
 
-Transfer airGap_Predator_v1.2.1.html to your offline machine
+Transfer airGap_Predator_v2.0.html to your offline machine
 
 Open a terminal and run:
 
-sha256sum airGap_Predator_v1.2.1.html
+sha256sum airGap_Predator_v2.0.html
 
 Expected output:
 
-## 1ddf1b1ff5a6736d5f6ee4f1d8832831c4e8887a51d735f281ca6ea75a81f68c
+## 8e1aada1b85ffbace1a6db02f0bf79fa447d1b63a64731033ccd76d26a7cb3e5
 
 Proceed only if the hash matches exactly
 
@@ -85,7 +85,7 @@ Usage:
 Boot into Tails or another air-gapped environment
 Verify the file integrity using sha256sum
 Open the file locally:
-airGap_Predator_v1.2.1.html
+airGap_Predator_v2.0.html
 
 Generate wallets
 
