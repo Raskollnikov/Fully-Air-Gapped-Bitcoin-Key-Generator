@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none';"
+      content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'self'; script-src-attr 'none';"
     />
     <title>BTC Paper Wallet Generator</title>
     <link rel="stylesheet" href="css/style.css" />
@@ -26,6 +26,7 @@
           <span class="status-dot" id="net-dot"></span>
           <span id="net-label">CHECKING...</span>
         </div>
+
         <div style="color: red; font-size: 24px">
           <span class="status-dot"></span>DEMO ONLY | USE
           <a
@@ -37,7 +38,12 @@
           >
           FOR REAL SEEDS
         </div>
-        <div class="status-item text-dim small">v1.2.1</div>
+
+        <div class="status-item text-dim">
+          <span id="entropy-status">ENTROPY: READY</span>
+        </div>
+
+        <div class="status-item text-dim small">v2.1</div>
       </div>
     </header>
 
@@ -45,16 +51,15 @@
       <div class="alert danger hidden" id="online-alert">
         <div class="alert-text">
           <strong>SECURITY RISK: You are currently ONLINE</strong>
-          visit my single file
+          This is a demo. Use the
           <a
             href="https://github.com/Raskollnikov/Fully-Air-Gapped-Bitcoin-Key-Generator/releases/tag/v2.1"
             target="_blank"
             rel="noopener noreferrer"
-            style="color: red; font-size: 20px"
-            >RELEASE</a
+            style="color: red; font-weight: bold"
+            >single-file offline release</a
           >
-          ( these is only for demo and learning purposes ), do not generate real
-          keys while online Disconnect from the internet before generating
+          for any real seed. Disconnect from the internet before generating
           wallets. Generated keys could be intercepted. For maximum security,
           use an air-gapped machine with no network adapter.
         </div>
@@ -62,17 +67,18 @@
 
       <div class="alert warn" id="offline-ok-alert" style="display: none">
         <div class="alert-text">
-          <strong>OFFLINE MODE - Safe to generate</strong>
-          visit my single file
+          <strong>Browser reports no network connection</strong>
+          This is interface state only - it does not prove isolation or that
+          radios are off. The page CSP blocks outgoing requests, but the real
+          control is a machine with networking physically disabled. Use the
           <a
             href="https://github.com/Raskollnikov/Fully-Air-Gapped-Bitcoin-Key-Generator/releases/tag/v2.1"
             target="_blank"
             rel="noopener noreferrer"
-            style="color: red; font-size: 20px"
-            >RELEASE</a
+            style="color: red; font-weight: bold"
+            >single-file offline release</a
           >
-          ( these is only for demo and learning purposes ). No internet
-          connection detected. Keys are generated locally and never transmitted.
+          for real seeds.
         </div>
       </div>
 
@@ -124,7 +130,7 @@
                     type="password"
                     id="passphrase"
                     placeholder="25th word - leave blank for standard"
-                    autocomplete="off"
+                    autocomplete="new-password"
                     style="padding-right: 44px; width: 100%"
                   />
                   <button
@@ -156,7 +162,7 @@
                       type="password"
                       id="passphrase-confirm"
                       placeholder="repeat passphrase to confirm"
-                      autocomplete="off"
+                      autocomplete="new-password"
                       style="padding-right: 44px; width: 100%"
                     />
                     <button
@@ -401,6 +407,29 @@
                   guarantee 128-bit security from the dice sequence alone.
                 </div>
 
+                <div
+                  id="dice-mixed-warning"
+                  style="
+                    display: none;
+                    background: rgba(255, 180, 0, 0.12);
+                    border: 1px solid var(--yellow);
+                    border-radius: 4px;
+                    padding: 8px 12px;
+                    font-size: 12px;
+                    color: var(--yellow);
+                    margin-top: 6px;
+                  "
+                >
+                  <strong
+                    >These dice rolls alone cannot reconstruct this
+                    wallet.</strong
+                  >
+                  Your <strong>mnemonic backup</strong> is the only recovery
+                  path – the written rolls are <em>not</em> sufficient. If you
+                  need a deterministic dice-only wallet, switch to
+                  <strong>Deterministic</strong> mode.
+                </div>
+
                 <div class="control-group">
                   <div
                     style="
@@ -447,6 +476,40 @@
                   >
                     <strong>Simulated rolls used.</strong> These were generated
                     by <code>crypto.getRandomValues()</code>, not physical dice.
+                    In DETERMINISTIC mode these digits ARE your seed - write
+                    them down now or the wallet cannot be recovered. In MIXED
+                    mode they are not enough to recover anything: back up the
+                    seed phrase.
+                  </div>
+                  <div
+                    style="
+                      margin: 6px 0;
+                      font-size: 11px;
+                      font-family: var(--font-mono);
+                      color: var(--text-muted);
+                    "
+                  >
+                    Dice derivation:
+                    <select
+                      id="dice-ver"
+                      autocomplete="off"
+                      style="
+                        font-family: var(--font-mono);
+                        font-size: 11px;
+                        padding: 4px;
+                        background: var(--bg2);
+                        color: var(--text);
+                        border: 1px solid var(--border2);
+                        border-radius: var(--radius);
+                      "
+                    >
+                      <option value="v2">
+                        v2 · SHA-256 of ALL rolls (recommended)
+                      </option>
+                      <option value="v1">
+                        v1 · legacy (later rolls are ignored; recovery only)
+                      </option>
+                    </select>
                   </div>
                   <textarea
                     id="dice-input"
@@ -497,7 +560,7 @@
                   <div class="alert-text">
                     <strong>Unbiased base-6 conversion:</strong> naive 3-bit
                     mapping biases faces 1-2 (2× more likely). We treat the full
-                    roll sequence as a base-6 number -> bytes. 99 rolls =
+                    roll sequence as a base-6 number → bytes. 99 rolls =
                     log₂(6⁹⁹) ≈ 256 bits.
                   </div>
                 </div>
@@ -527,7 +590,7 @@
                   <div style="color: rgba(220, 100, 100, 0.85)">
                     Short or common strings are
                     <strong>catastrophically insecure</strong>. "password",
-                    "bitcoin", "i love my dog" -> attacker tries every phrase in
+                    "bitcoin", "i love my dog" → attacker tries every phrase in
                     seconds.<br />
                     <strong
                       >Safe only if your string is 50+ random characters no one
@@ -588,10 +651,80 @@
                       </button>
                     </div>
                   </div>
+                  <select
+                    id="string-kdf-version"
+                    autocomplete="off"
+                    style="
+                      width: 100%;
+                      margin-bottom: 6px;
+                      font-family: var(--font-mono);
+                      font-size: 11px;
+                      padding: 6px;
+                      background: var(--bg2);
+                      color: var(--text);
+                      border: 1px solid var(--border2);
+                      border-radius: var(--radius);
+                    "
+                  >
+                    <option value="v2">
+                      v2 · NFKD + PBKDF2-SHA512 x10^6 (recommended)
+                    </option>
+                    <option value="v1">
+                      v1 · legacy bare SHA-256 (recover old wallets only)
+                    </option>
+                  </select>
+                  <div
+                    id="string-kdf-warn"
+                    class="hidden"
+                    style="
+                      background: rgba(255, 51, 51, 0.1);
+                      border: 1px solid var(--red);
+                      border-radius: var(--radius);
+                      padding: 8px 12px;
+                      font-size: 11px;
+                      color: var(--red);
+                      font-family: var(--font-mono);
+                      margin-bottom: 6px;
+                      line-height: 1.5;
+                    "
+                  >
+                    <strong>⚠ v1 LEGACY MODE:</strong> bare SHA-256, no key
+                    stretching - a human-chosen string can be brute-forced in
+                    seconds. Use ONLY to recover a wallet already created with
+                    v1. Never fund a new v1 wallet.
+                  </div>
+                  <div
+                    id="string-ver-note"
+                    style="
+                      font-size: 10px;
+                      color: var(--text-muted);
+                      font-family: var(--font-mono);
+                      margin-bottom: 6px;
+                    "
+                  >
+                    v2 recipe: PBKDF2-HMAC-SHA512(NFKD(string), salt
+                    "airgap-predator/string-v2/&lt;index&gt;", 10^6 iterations,
+                    32 bytes) → first 16/32 bytes → BIP39. Index starts at 0.
+                    Each wallet takes about a second.
+                  </div>
+                  <div
+                    id="string-mask-note"
+                    class="hidden"
+                    style="
+                      font-size: 10px;
+                      color: var(--yellow);
+                      font-family: var(--font-mono);
+                      margin-bottom: 4px;
+                    "
+                  >
+                    This browser cannot mask this field (no
+                    -webkit-text-security): the string is always visible. Shield
+                    your screen.
+                  </div>
                   <textarea
                     id="string-input"
                     rows="2"
-                    placeholder="min. 50 characters recommended - same input = same wallet forever"
+                    placeholder="min. 50 characters recommended - same input + same KDF version = same wallet"
                     autocomplete="off"
                     autocorrect="off"
                     autocapitalize="off"
@@ -665,10 +798,16 @@
                   style="padding: 10px 14px; font-size: 12px"
                 >
                   <div class="alert-text">
-                    Pipeline: <strong>SHA-256(UTF-8(string))</strong> -> 32
-                    bytes -> BIP39 entropy -> checksum -> 11-bit chunks ->
-                    words. No CSPRNG involved - fully reproducible on any
-                    offline device.
+                    Pipeline (v2, default):
+                    <strong
+                      >PBKDF2-HMAC-SHA512(NFKD(string), salt, 10^6
+                      iterations)</strong
+                    >
+                    → 32 bytes → first 16/32 bytes → BIP39 words. Legacy v1:
+                    <strong>SHA-256(UTF-8(string) || 0x00 || index)</strong> →
+                    first 16/32 bytes → BIP39 words. No CSPRNG involved -
+                    reproducible on any offline device if you keep the recipe
+                    printed with the wallet.
                   </div>
                 </div>
               </div>
@@ -682,7 +821,7 @@
               <button
                 class="btn btn-danger hidden"
                 id="wipe-btn"
-                title="Removes keys from the DOM. Note: JavaScript cannot guarantee immediate memory zeroing for string values - for full security, close the tab and reboot after use."
+                title="JavaScript cannot zero memory - close the tab and reboot for full security. This button only removes keys from the screen (DOM)."
               >
                 Clear from screen
               </button>
@@ -754,6 +893,22 @@
                     "
                   >
                     12 WORDS
+                  </button>
+                  <button
+                    id="import-copy-btn"
+                    style="
+                      font-family: var(--font-mono);
+                      font-size: 11px;
+                      padding: 4px 12px;
+                      background: var(--bg2);
+                      border: 1px solid var(--border2);
+                      color: var(--text-dim);
+                      border-radius: var(--radius);
+                      cursor: pointer;
+                      letter-spacing: 1px;
+                    "
+                  >
+                    ⎘ COPY WORDS
                   </button>
                   <button
                     id="import-paste-btn"
@@ -862,7 +1017,7 @@
                     type="password"
                     id="import-passphrase"
                     placeholder="leave blank if none"
-                    autocomplete="off"
+                    autocomplete="new-password"
                     style="padding-right: 44px; width: 100%"
                   />
                   <button
@@ -955,7 +1110,7 @@
                     type="password"
                     id="hd-passphrase"
                     placeholder="leave blank if none"
-                    autocomplete="off"
+                    autocomplete="new-password"
                     style="padding-right: 44px; width: 100%"
                   />
                   <button
@@ -1040,24 +1195,18 @@
                   <span class="alert-icon" style="font-size: 12px">ℹ</span>
                   <div class="alert-text">
                     <strong>Common paths by wallet:</strong>
-                    Sparrow · Electrum · most modern wallets ->
+                    Sparrow · Electrum · most modern wallets →
                     <code
+                      class="path-pick"
                       style="cursor: pointer"
-                      onclick="
-                        document.getElementById('hd-custom-path').value =
-                          'm/84\'/0\'/0\'/0/0';
-                        updatePathPreview();
-                      "
+                      data-path="m/84'/0'/0'/0/0"
                       >m/84'/0'/0'/0/0</code
                     >
-                    &nbsp;|&nbsp; Old Coinbase / Mycelium ->
+                    &nbsp;|&nbsp; Old Coinbase / Mycelium →
                     <code
+                      class="path-pick"
                       style="cursor: pointer"
-                      onclick="
-                        document.getElementById('hd-custom-path').value =
-                          'm/44\'/0\'/0\'/0/0';
-                        updatePathPreview();
-                      "
+                      data-path="m/44'/0'/0'/0/0"
                       >m/44'/0'/0'/0/0</code
                     >
                     <br />Click any path to use it. If addresses don't match
@@ -1075,9 +1224,106 @@
           </div>
         </div>
         <div id="import-results"></div>
+
+        <div class="section mt24">
+          <div class="section-header">
+            <span class="dot"></span>BIP85 Child Entropy
+          </div>
+          <div class="section-body">
+            <p class="text-dim small mb8">
+              Derive independent child mnemonics / xprv / entropy from the same
+              master seed. Uses the mnemonic entered above.
+            </p>
+
+            <div
+              class="controls-grid"
+              style="
+                grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+              "
+            >
+              <div class="control-group">
+                <label>Application</label>
+                <select id="bip85-app">
+                  <option value="mnemonic" selected>Mnemonic (39')</option>
+                  <option value="xprv">Root xprv (32')</option>
+                  <option value="entropy">Raw hex entropy (2')</option>
+                </select>
+              </div>
+
+              <div class="control-group" id="bip85-word-count-group">
+                <label>Word Count</label>
+                <select id="bip85-word-count">
+                  <option value="12" selected>12 words</option>
+                  <option value="18">18 words</option>
+                  <option value="24">24 words</option>
+                </select>
+              </div>
+
+              <div
+                class="control-group"
+                id="bip85-byte-group"
+                style="display: none"
+              >
+                <label>Output bytes (for raw entropy)</label>
+                <select id="bip85-byte-count">
+                  <option value="16">16 bytes</option>
+                  <option value="32" selected>32 bytes</option>
+                  <option value="64">64 bytes</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <label>Start Index</label>
+                <input
+                  type="number"
+                  id="bip85-start"
+                  value="0"
+                  min="0"
+                  max="2147483647"
+                />
+              </div>
+
+              <div class="control-group">
+                <label>Count</label>
+                <select id="bip85-count">
+                  <option value="1" selected>1</option>
+                  <option value="3">3</option>
+                  <option value="5">5</option>
+                  <option value="10">10</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row mt16">
+              <button class="btn btn-primary" id="bip85-derive-btn">
+                ▶ Derive BIP85
+              </button>
+            </div>
+
+            <div id="bip85-results" class="mt16"></div>
+          </div>
+        </div>
       </div>
 
       <div id="tab-verify" class="tab-content hidden">
+        <div class="section">
+          <div class="section-header">
+            <span class="dot"></span>Recommended Environment
+          </div>
+          <div class="section-body small text-dim" style="line-height: 1.7">
+            • Boot a live USB (Tails or similar) on a machine with
+            Wi-Fi/Bluetooth/Ethernet physically disabled or removed.<br />
+            • Open this file in a fresh browser profile with NO extensions.<br />
+            • Verify the build/wordlist fingerprints in Tools against a copy you
+            trust.<br />
+            • Clipboard managers (Win+V, Klipper, Universal Clipboard) can keep
+            history; copied text is overwritten after ~20 s but history may
+            survive.<br />
+            • Test with a small amount and restore from the seed phrase before
+            funding for real.
+          </div>
+        </div>
+
         <div class="section">
           <div class="section-header">
             <span class="dot"></span>Verify Mnemonic Checksum
@@ -1149,6 +1395,77 @@
       <div id="tab-tools" class="tab-content hidden">
         <div class="section">
           <div class="section-header">
+            <span class="dot"></span>String-Mode Recipe Recovery
+          </div>
+          <div class="section-body">
+            <p class="text-dim small mb8">
+              Paste the STRING-MODE RECIPE block from a printed wallet or TXT
+              export, enter the exact string (and BIP39 passphrase if one was
+              used). The mnemonic is recomputed and the address compared.
+            </p>
+            <textarea
+              id="recipe-in"
+              rows="6"
+              style="font-family: var(--font-mono); font-size: 11px"
+              spellcheck="false"
+              autocomplete="off"
+              placeholder="Version: v2&#10;Wallet index: 0&#10;Words: 12&#10;Wallet type: NATIVE_SEGWIT&#10;Iterations: 1000000&#10;Address: bc1q..."
+            ></textarea>
+            <input
+              type="password"
+              id="recipe-string"
+              autocomplete="new-password"
+              placeholder="the exact string"
+              style="width: 100%; margin-top: 6px"
+            />
+            <input
+              type="password"
+              id="recipe-pass"
+              autocomplete="new-password"
+              placeholder="BIP39 passphrase (if any)"
+              style="width: 100%; margin-top: 6px"
+            />
+            <div class="btn-row mt16">
+              <button class="btn btn-primary" id="recipe-run">
+                ▶ Recompute &amp; compare
+              </button>
+            </div>
+            <div id="recipe-out" class="mt16"></div>
+          </div>
+        </div>
+        <div class="section">
+          <div class="section-header">
+            <span class="dot"></span>Verify Printed Address
+          </div>
+          <div class="section-body">
+            <p class="text-dim small mb8">
+              Type back the address from a printed wallet or a scanned QR.
+              Checks the checksum and compares against wallets generated in this
+              session.
+            </p>
+            <input
+              type="text"
+              id="vp-in"
+              autocomplete="off"
+              spellcheck="false"
+              placeholder="bc1q... / 1... / 3... / bc1p..."
+              style="width: 100%"
+            />
+            <div class="btn-row mt16">
+              <button class="btn btn-secondary" id="vp-run">
+                Check address
+              </button>
+            </div>
+            <div
+              id="vp-out"
+              class="mt16 small"
+              style="font-family: var(--font-mono)"
+            ></div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section-header">
             <span class="dot"></span>BIP39 Word Lookup
           </div>
           <div class="section-body">
@@ -1218,7 +1535,7 @@
                   letter-spacing: 1px;
                 "
               >
-                HEX -> WORDS
+                HEX → WORDS
               </button>
               <button
                 id="insp-tab-words"
@@ -1234,7 +1551,7 @@
                   border-left: 1px solid var(--border2);
                 "
               >
-                WORDS -> HEX
+                WORDS → HEX
               </button>
             </div>
 
@@ -1340,7 +1657,7 @@
                   letter-spacing: 1px;
                 "
               >
-                HEX -> WIF + ADDR
+                HEX → WIF + ADDR
               </button>
               <button
                 id="kc-tab-wif"
@@ -1356,7 +1673,7 @@
                   border-left: 1px solid var(--border2);
                 "
               >
-                WIF -> ADDR
+                WIF → ADDR
               </button>
               <button
                 id="kc-tab-addr"
@@ -1440,6 +1757,81 @@
               </div>
               <div id="kc-addr-out" style="margin-top: 12px"></div>
             </div>
+          </div>
+        </div>
+
+        <div class="section mt24">
+          <div class="section-header">
+            <span class="dot"></span>Watch-Only Wallet (xpub / ypub / zpub)
+          </div>
+          <div class="section-body">
+            <p class="text-dim small mb8">
+              Paste an extended public key to derive receive/change addresses
+              without any private key. The key type is detected automatically.
+            </p>
+
+            <div class="control-group">
+              <label>Extended Public Key (xpub / ypub / zpub)</label>
+              <input
+                type="text"
+                id="watch-only-extpub"
+                placeholder="e.g. zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xVfGkSzn6qY..."
+                autocomplete="off"
+                spellcheck="false"
+                style="font-family: var(--font-mono); font-size: 12px"
+              />
+            </div>
+
+            <div
+              class="controls-grid mt16"
+              style="
+                grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+              "
+            >
+              <div class="control-group" id="watch-only-addr-type-group">
+                <label>Address Type (for xpub)</label>
+                <select id="watch-only-addr-type">
+                  <option value="LEGACY">Legacy (1...)</option>
+                  <option value="SEGWIT">SegWit P2SH (3...)</option>
+                  <option value="NATIVE_SEGWIT">Native SegWit (bc1q...)</option>
+                  <option value="TAPROOT">Taproot (bc1p...)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>Branch</label>
+                <select id="watch-only-branch">
+                  <option value="0" selected>0 - Receive</option>
+                  <option value="1">1 - Change</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label>Start Index</label>
+                <input
+                  type="number"
+                  id="watch-only-start"
+                  value="0"
+                  min="0"
+                  max="2147483647"
+                />
+              </div>
+              <div class="control-group">
+                <label>Count</label>
+                <select id="watch-only-count">
+                  <option value="5" selected>5 addresses</option>
+                  <option value="10">10 addresses</option>
+                  <option value="20">20 addresses</option>
+                  <option value="50">50 addresses</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="btn-row mt16">
+              <button class="btn btn-primary" id="watch-only-derive-btn">
+                ▶ Derive Addresses
+              </button>
+            </div>
+
+            <div id="watch-only-results" class="mt16"></div>
           </div>
         </div>
 

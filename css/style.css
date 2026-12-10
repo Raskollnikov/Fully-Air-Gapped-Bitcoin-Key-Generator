@@ -919,15 +919,19 @@ textarea.invalid {
   overflow: hidden;
   transition: border-color 0.15s;
 }
+
 .word-input-wrap:focus-within {
   border-color: var(--green);
 }
+
 .word-input-wrap.valid {
   border-color: rgba(0, 255, 65, 0.4);
 }
+
 .word-input-wrap.invalid {
   border-color: var(--red);
 }
+
 .word-input-num {
   font-family: var(--font-mono);
   font-size: 10px;
@@ -940,6 +944,17 @@ textarea.invalid {
   flex-shrink: 0;
   user-select: none;
 }
+
+.offline-badge-link {
+  color: var(--yellow);
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+.offline-badge-link:hover {
+  color: var(--green);
+}
+
 .word-input-field {
   background: transparent;
   border: none;
@@ -951,10 +966,12 @@ textarea.invalid {
   width: 100%;
   min-width: 0;
 }
+
 .word-input-field::placeholder {
   color: var(--text-muted);
   font-style: italic;
 }
+
 .word-input-field::-webkit-calendar-picker-indicator {
   display: none;
 }

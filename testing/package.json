@@ -9,5 +9,8 @@
   "type": "module",
   "author": "",
   "license": "ISC",
-  "description": ""
+  "description": "",
+  "dependencies": {
+    "jsdom": "^28.1.0"
+  }
 }

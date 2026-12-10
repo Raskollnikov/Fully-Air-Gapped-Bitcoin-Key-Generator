@@ -1,4 +1,32 @@
-import * as wallet from "../js/wallet.js";
+import { JSDOM } from "jsdom";
+import { webcrypto } from "node:crypto";
+import { readFileSync } from "fs";
+import { join, dirname } from "path";
+import { fileURLToPath } from "url";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
+
+const html = readFileSync(join(__dirname, "../index.html"), "utf8");
+const dom = new JSDOM(html);
+
+global.window = dom.window;
+global.document = dom.window.document;
+global.Event = dom.window.Event;
+
+Object.defineProperty(global, "navigator", {
+  value: dom.window.navigator,
+  configurable: true,
+  writable: true,
+});
+
+Object.defineProperty(global, "crypto", {
+  value: webcrypto,
+  configurable: true,
+  writable: true,
+});
+
+const wallet = await import("../js/wallet.js");
 
 let passed = 0;
 let failed = 0;
@@ -386,7 +414,7 @@ console.log("\n═══ Taproot - BIP86 known test vector ═══");
 
 {
   const knownAddress =
-    "bc1pvhzh08gqauq66acu3s8a2zwyxlhexsmwqj2gey9965du0u6snwms5x4qv0";
+    "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr";
 
   const w = await wallet.generateWalletFromMnemonic(
     "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
@@ -599,7 +627,7 @@ console.log("\n═══ Taproot - deriveMultipleAddresses ═══");
   assert(
     "deriveMultipleAddresses[0] matches BIP86 vector",
     addresses[0].address,
-    "bc1pvhzh08gqauq66acu3s8a2zwyxlhexsmwqj2gey9965du0u6snwms5x4qv0",
+    "bc1p5cyxnuxmeuwuvkwfem96lqzszd02n6xdcjrs20cac6yqjjwudpxqkedrcr",
   );
 
   const addressesFrom3 = await wallet.deriveMultipleAddresses(
